@@ -1,0 +1,205 @@
+/* ========================================================
+   ملف التجاوب - Responsive Media Queries
+   متوافق مع ملف index.html
+======================================================== */
+
+/* --------------------------------------------------------
+   1. شاشات التابلت واللابتوب الصغير (أقل من 1024px)
+-------------------------------------------------------- */
+@media (max-width: 1024px) {
+  
+
+  /* جعل النجوم تغطي الصفحة الأولى بالكامل في التابلت والموبايل */
+  #home {
+    position: relative;
+    overflow: hidden; /* يمنع النجوم من التمدد للأقسام الأخرى */
+  }
+
+  /* هذا الكود يجبر حاوية النجوم على أخذ الطول والعرض الكامل للقسم */
+  #home canvas, 
+  #stars,
+  .stars {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 1; /* لضمان بقاء النجوم خلف النصوص */
+  }
+
+  /* --- قسم الرئيسية (Home) --- */
+  #home {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 100px;
+    height: auto;
+    min-height: 50vh;
+  }
+
+  #home .Ayman {
+    width: 100% !important;
+    margin-left: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #home .Ayman h1 {
+    font-size: 45px;
+  }
+
+  #home .Ayman h2 {
+    font-size: 35px;
+  }
+
+  #home .Ayman p {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* --- قسم حول (About) --- */
+  #about .container {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+
+  #about img {
+    width: 60%;
+    margin-left: 0 !important;
+    margin-bottom: 30px;
+  }
+
+  #about .rich {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  #about .rich h1 {
+    font-size: 2.5rem;
+  }
+
+  #about .flex-wrap {
+    justify-content: center;
+  }
+
+  #about #downloadBtn {
+    margin: 0 auto; /* توسيط زر التحميل */
+  }
+
+  /* --- قسم الأعمال والبطاقات (What I do / Business) --- */
+  .card {
+    max-width: 90%;
+    margin: 15px auto;
+  }
+}
+
+/* --------------------------------------------------------
+   2. شاشات الموبايل (أقل من 768px)
+-------------------------------------------------------- */
+@media (max-width: 768px) {
+  
+  /* القائمة العلوية */
+  nav a {
+    font-size: 14px;
+  }
+
+
+
+
+  /* الرئيسية */
+  .Ayman h1 {
+    font-size: 35px !important;
+  }
+
+  .Ayman h2 {
+    font-size: 25px !important;
+  }
+
+  .Ayman .space-y-4 {
+    margin-top: 20px;
+  }
+
+  .img-mostafa {
+    width: 300px !important;
+    height: auto !important;
+  }
+
+  /* الأيقونات الاجتماعية */
+  .social-icons {
+    position: relative;
+    margin-top: 40px;
+    gap: 15px;
+  }
+
+  .social-icons a i {
+    font-size: 24px;
+  }
+
+  /* قسم حول */
+  #about img {
+    width: 80%;
+  }
+
+  /* إصلاح اتجاهات النصوص في الموبايل */
+  .contact-item {
+    margin: 20px 0;
+  }
+}
+
+/* --------------------------------------------------------
+   3. شاشات الموبايل الصغيرة جداً (أقل من 480px)
+-------------------------------------------------------- */
+@media (max-width: 480px) {
+
+  
+    #home {
+    padding-top: 30px !important;
+    margin-top: 0px !important;
+  }
+
+  
+  /* الرئيسية */
+
+  .Ayman h1 {
+    font-size: 28px !important;
+    margin-top: 8px !important;
+  }
+
+  .Ayman h2 {
+    font-size: 20px !important;
+    margin-top: 5px !important;
+  }
+
+  .Ayman p {
+    font-size: 14px !important;
+    margin-top: 8px !important;
+  }
+
+  .img-mostafa {
+    width: 250px !important;
+    margin-top: 0px !important;
+  }
+
+  /* قسم حول */
+  #about .rich h1 {
+    font-size: 2rem;
+  }
+
+  #about .skill-tag {
+    font-size: 12px;
+    padding: 4px 6px;
+    margin: 3px;
+  }
+
+  /* البطاقات */
+  .card h2 {
+    font-size: 1.25rem !important;
+  }
+  
+  .card p {
+    font-size: 1rem !important;
+  }
+}
