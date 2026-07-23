@@ -1,5 +1,4 @@
-
- // انميشن الصفحة الثانية 
+// انميشن الصفحة الثانية 
 document.addEventListener("DOMContentLoaded", function () {
   const aboutSection = document.getElementById("about");
 
@@ -15,8 +14,6 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("scroll", revealOnScroll);
   revealOnScroll(); // تشغيله مباشرة إذا كان القسم ظاهرًا بالفعل
 });
-
-
 
 /* مكتبة Chart.js */
 document.addEventListener("DOMContentLoaded", function() {
@@ -134,76 +131,64 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 });
 
-
-   // تهيئة GSAP مع ScrollTrigger
-   gsap.registerPlugin(ScrollTrigger);
-
-   // انميشن للبطاقات
-   gsap.from(".business-item", {
-       opacity: 0,
-       y: 50,
-       duration: 1,
-       stagger: 0.3, // تأخير بين كل بطاقة
-       scrollTrigger: {
-           trigger: "#business",
-           start: "top 80%", // بدء الانميشن عندما يصل المستخدم إلى 80% من العنصر
-           end: "bottom 20%", // نهاية الانميشن
-           toggleActions: "play none none none", // تشغيل الانميشن مرة واحدة
-       }
-   });
+// تهيئة GSAP مع ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
 
 
-   
 
-
-   // cv تحميل   
-      document.getElementById("downloadBtn").addEventListener("click", function () {
-        const link = document.createElement("a");
-        link.href = "/images/cv.pdf"; 
-        link.download = "mostafa-cv.pdf"; 
-        link.click();
-      });
-
-      // جعل nav مرتبطة مع Checkbox
-  const toggleNavCheckbox = document.getElementById('toggleNav');
-  const navLinks = document.querySelectorAll('#navigationn a');
-
+// cv تحميل   
+document.getElementById("downloadBtn").addEventListener("click", function () {
+  const link = document.createElement("a");
   
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      toggleNavCheckbox.checked = false; // إلغاء تحديد الشيك بوكس
-    });
+  // استخدام مسار نسبي مباشر بدون شرطة مائلة في البداية
+  link.href = "images/cv.pdf"; 
+  
+  // الاسم الذي سيظهر للزائر عند تحميل الملف
+  link.download = "mostafa-cv.pdf"; 
+  
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link); // تنظيف العنصر بعد التحميل
+});
+
+// جعل nav مرتبطة مع Checkbox
+const toggleNavCheckbox = document.getElementById('toggleNav');
+const navLinks = document.querySelectorAll('#navigationn a');
+
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    toggleNavCheckbox.checked = false; // إلغاء تحديد الشيك بوكس
   });
+});
 
-
-
-
-
-    
-
-  // تهيئة EmailJS
-  (function() {
-      emailjs.init("ybNHhgKlXXhSJcNRt"); 
-  })();
-
-  // دالة إرسال البريد الإلكتروني مع ميزة التحقق وتغيير نص الزر
-function sendEmail(event) {
+// ════════════════════════════════════════════════
+// دالة إرسال البريد الإلكتروني (الطريقة الجديدة عبر Firebase)
+// ════════════════════════════════════════════════
+async function sendEmail(event) {
     event.preventDefault(); // منع إعادة تحميل الصفحة
 
     const form = event.target;
     const submitBtn = form.querySelector('button[type="submit"]');
     
     // الحصول على القيم
-    const firstName = form.querySelector('input[placeholder="First Name"]').value;
-    const lastName = form.querySelector('input[placeholder="Last Name"]').value;
-    const email = form.querySelector('input[type="email"]').value;
-    const message = form.querySelector('textarea').value;
+    const firstName = form.querySelector('input[placeholder="First Name"]').value.trim();
+    const lastName = form.querySelector('input[placeholder="Last Name"]').value.trim();
+    const email = form.querySelector('input[type="email"]').value.trim();
+    const message = form.querySelector('textarea').value.trim();
+
+    // دمج الاسم الأول والأخير ليتوافق مع قاعدة بياناتك
+    const fullName = firstName + " " + lastName;
 
     // 1. التحقق من صحة الإيميل (Email Validation)
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
         alert("الرجاء إدخال عنوان بريد إلكتروني صحيح.");
-        return; // إيقاف الإرسال إذا كان الإيميل غير صحيح
+        return; 
+    }
+
+    if (!firstName || !email || !message) {
+        alert("الرجاء تعبئة جميع الحقول المطلوبة.");
+        return;
     }
 
     // 2. تغيير نص الزر إلى "جاري الإرسال..." وتعطيله لمنع الضغط المتكرر
@@ -212,39 +197,36 @@ function sendEmail(event) {
     submitBtn.disabled = true;
     submitBtn.classList.add("opacity-50", "cursor-not-allowed");
 
-    const templateParams = {
-        first_name: firstName,
-        last_name: lastName,
-        email: email,
-        message: message
-    };
-
-    emailjs.send("service_ko1al54", "template_38ob29b", templateParams)
-        .then(function(response) {
-            alert("تم إرسال الرسالة بنجاح!");
+    try {
+        // التحقق من وجود الدالة التي أضفناها في ملف firebase-loader.js
+        if (window.saveContactMessage) {
+            await window.saveContactMessage(fullName, email, message);
+            alert("✅ تم إرسال رسالتك بنجاح!");
             form.reset(); // مسح الحقول بعد الإرسال الناجح
-        }, function(error) {
-            alert("حدث خطأ أثناء إرسال الرسالة. الرجاء المحاولة مرة أخرى.");
-        })
-        .finally(() => {
-            // إعادة الزر لحالته الطبيعية
-            submitBtn.innerText = originalText;
-            submitBtn.disabled = false;
-            submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
-        });
+        } else {
+            alert("⚠️ نظام الرسائل غير متصل حالياً. يرجى المحاولة لاحقاً.");
+        }
+    } catch (error) {
+        console.error("خطأ أثناء الإرسال:", error);
+        alert("❌ حدث خطأ أثناء إرسال الرسالة. الرجاء المحاولة مرة أخرى.");
+    } finally {
+        // إعادة الزر لحالته الطبيعية
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+    }
 }
 
-  // برمجة زر العودة للأعلى
+
+// برمجة زر العودة للأعلى
 const backToTopBtn = document.getElementById("backToTopBtn");
 
 // إظهار الزر عند النزول أكثر من 300 بيكسل
 window.addEventListener("scroll", () => {
     if (window.scrollY > 300) {
-        // إظهار الزر
         backToTopBtn.classList.remove("opacity-0", "pointer-events-none", "translate-y-5");
         backToTopBtn.classList.add("opacity-100", "pointer-events-auto", "translate-y-0");
     } else {
-        // إخفاء الزر
         backToTopBtn.classList.add("opacity-0", "pointer-events-none", "translate-y-5");
         backToTopBtn.classList.remove("opacity-100", "pointer-events-auto", "translate-y-0");
     }
@@ -258,13 +240,13 @@ backToTopBtn.addEventListener("click", () => {
     });
 });
 
-
-
 // تأثير الكتابة التلقائية (Typed.js)
 document.addEventListener("DOMContentLoaded", function () {
+    // إذا كان firebase-loader.js قد هيّأ Typed.js بالفعل ببيانات من قاعدة البيانات، لا نكرر التهيئة
+    if (window._typedInstance) return;
     if (document.getElementById("typed-text")) {
-        var typed = new Typed('#typed-text', {
-            strings: ['UI/UX Designer', 'Web Developer' ,'App Development'], // الكلمات التي ستظهر
+        window._typedInstance = new Typed('#typed-text', {
+            strings: ['UI/UX Designer', 'Web Developer' ,'App Development'], // الكلمات التي ستظهر (نصوص افتراضية)
             typeSpeed: 70,   // سرعة الكتابة
             backSpeed: 50,   // سرعة المسح
             backDelay: 1500, // مدة الانتظار قبل بدء المسح
@@ -277,7 +259,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // برمجة تمييز القسم النشط في شريط التنقل (تأثير ناعم واحترافي)
 document.addEventListener("DOMContentLoaded", () => {
-    const sections = document.querySelectorAll("#home, #about, #work, #skills, #business, #contact");
+    const sections = document.querySelectorAll("#home, #about, #work, #skills, #contact");
     const navLinks = document.querySelectorAll("nav a");
 
     window.addEventListener("scroll", () => {
@@ -328,7 +310,6 @@ document.addEventListener('mousemove', function(e) {
         trail.remove();
     }, 500);
 });
-
 
 // توليد النجوم المضيئة مع تأثير الجذب المغناطيسي (قوي جداً)
 document.addEventListener("DOMContentLoaded", function () {
@@ -410,7 +391,7 @@ document.addEventListener("DOMContentLoaded", function () {
             star.element.style.transform = `translate(0px, 0px)`;
         });
     });
-  });
+});
 
 // --- كود الدوران للبطاقات ثلاثية الأبعاد مع تأثير العمق والتركيز ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -457,3 +438,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+
+document.addEventListener("DOMContentLoaded", () => {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content, [id$="-tab"], #stats'); // يلتقط جميع الأقسام
+
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const targetId = button.getAttribute('data-tab');
+
+            // 1. إزالة الأسلوب النشط من كل الأزرار وإضافته للزر الحالي
+            tabButtons.forEach(btn => btn.classList.remove('active', 'bg-gray-800', 'text-white'));
+            button.classList.add('active', 'bg-gray-800', 'text-white');
+
+            // 2. إخفاء جميع محتويات الأقسام
+            // (قم بتعديل الأسماء هنا لتطابق معرفات الأقسام لديك مثل: hero, about, projects, skills, messages, stats)
+            const allSections = ['hero', 'about', 'services', 'projects', 'skills', 'messages', 'stats'];
+            
+            allSections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.classList.add('hidden');
+                }
+            });
+
+            // 3. إظهار القسم المستهدف فقط
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // 4. إذا كان القسم هو الإحصائيات، قم بتشغيل دالة الجلب فوراً
+            if (targetId === 'stats' && typeof loadStatistics === 'function') {
+                loadStatistics();
+            }
+        });
+    });
+});

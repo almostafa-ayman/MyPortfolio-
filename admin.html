@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; }
+    [contenteditable="true"] {
+      outline: 2px dashed #9747FF;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: text;
+      min-width: 40px;
+      display: inline-block;
+    }
+    [contenteditable="true"]:focus { outline: 2px solid #C0A5F3; background: rgba(151,71,255,0.08); }
+    .tab-btn.active { background-color: #7c3aed; color: white; }
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+    #toast {
+      transition: opacity .4s, transform .4s;
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+<!-- ════════════════════════════════════════════════
+     شاشة تسجيل الدخول
+════════════════════════════════════════════════ -->
+<div id="login-section" class="min-h-screen flex items-center justify-center">
+  <div class="bg-gray-900 border border-purple-800 rounded-2xl p-10 w-full max-w-md shadow-2xl">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-purple-700 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-lock text-2xl text-white"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-purple-400">لوحة التحكم</h1>
+      <p class="text-gray-400 text-sm mt-1">سجّل دخولك للمتابعة</p>
+    </div>
+
+    <div class="space-y-4">
+      <input id="login-email" type="email" placeholder="البريد الإلكتروني"
+        class="w-full px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:border-purple-500
+               focus:outline-none text-white placeholder-gray-500 text-right" />
+      <input id="login-password" type="password" placeholder="كلمة المرور"
+        class="w-full px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:border-purple-500
+               focus:outline-none text-white placeholder-gray-500 text-right" />
+      <p id="login-error" class="text-red-400 text-sm hidden"></p>
+      <button id="login-btn"
+        class="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white rounded-xl font-bold
+               transition-all duration-300 flex items-center justify-center gap-2">
+        <i class="fas fa-sign-in-alt"></i> دخول
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     لوحة التحكم الرئيسية
+════════════════════════════════════════════════ -->
+<div id="dashboard-section" class="hidden">
+
+  <!-- Header -->
+  <header class="bg-gray-900 border-b border-purple-900 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-purple-700 rounded-full flex items-center justify-center">
+        <i class="fas fa-user-shield text-sm"></i>
+      </div>
+      <span class="font-bold text-purple-300">لوحة التحكم</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="index.html" target="_blank"
+         class="text-sm text-gray-400 hover:text-purple-300 flex items-center gap-1">
+        <i class="fas fa-external-link-alt text-xs"></i> عرض الموقع
+      </a>
+      <button id="logout-btn"
+        class="bg-red-700 hover:bg-red-600 text-white text-sm px-4 py-2 rounded-lg
+               flex items-center gap-2 transition-all">
+        <i class="fas fa-sign-out-alt"></i> خروج
+      </button>
+    </div>
+  </header>
+
+  <!-- Tabs Navigation -->
+  <div class="bg-gray-900 border-b border-gray-800 px-6 flex gap-2 overflow-x-auto">
+    <button class="tab-btn active py-3 px-5 text-sm font-semibold rounded-t-lg transition-all" data-tab="hero">
+      <i class="fas fa-home ml-1"></i> الصفحة الرئيسية
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="about">
+      <i class="fas fa-user ml-1"></i> من أنا
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="services">
+      <i class="fas fa-cogs ml-1"></i> الخدمات
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="projects">
+      <i class="fas fa-briefcase ml-1"></i> المشاريع
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="skills">
+      <i class="fas fa-chart-bar ml-1"></i> المهارات
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="messages">
+      <i class="fas fa-envelope ml-1"></i> رسائل الزوار
+    </button>
+    <button class="tab-btn py-3 px-5 text-sm font-semibold rounded-t-lg transition-all text-gray-400 hover:text-white" data-tab="stats">
+      <i class="fas fa-chart-line ml-1"></i> إحصائيات الموقع
+    </button>
+  </div>
+
+  <main class="max-w-5xl mx-auto p-6 space-y-6">
+
+    <!-- ── تاب: الصفحة الرئيسية ── -->
+    <div id="tab-hero" class="section-panel active">
+      <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6">
+        <h2 class="text-xl font-bold text-purple-400 mb-6 flex items-center gap-2">
+          <i class="fas fa-home"></i> محتوى الصفحة الرئيسية
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          <!-- الاسم -->
+          <div class="bg-gray-800 rounded-xl p-4">
+            <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">الاسم الكامل</label>
+            <div id="edit-name" contenteditable="true"
+                 class="text-white text-lg font-bold">Mostafa Ayman</div>
+          </div>
+
+          <!-- المسمى الوظيفي -->
+          <div class="bg-gray-800 rounded-xl p-4">
+            <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">
+              المسميات الوظيفية (افصل بينها بفاصلة)
+            </label>
+            <div id="edit-typed" contenteditable="true"
+                 class="text-purple-300 text-base">UI/UX Designer, Web Developer, App Developer</div>
+          </div>
+
+          <!-- البريد -->
+          <div class="bg-gray-800 rounded-xl p-4">
+            <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">البريد الإلكتروني</label>
+            <div id="edit-email" contenteditable="true"
+                 class="text-white">mostafaalm08@gmail.com</div>
+          </div>
+
+          <!-- الهاتف -->
+          <div class="bg-gray-800 rounded-xl p-4">
+            <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">رقم الهاتف</label>
+            <div id="edit-phone" contenteditable="true"
+                 class="text-white">+963 981 849 229</div>
+          </div>
+
+          <!-- الموقع -->
+          <div class="bg-gray-800 rounded-xl p-4 md:col-span-2">
+            <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">الموقع الجغرافي</label>
+            <div id="edit-location" contenteditable="true"
+                 class="text-white">Killi - Idlib - Syria</div>
+          </div>
+        </div>
+
+        <button id="save-hero"
+          class="mt-6 bg-purple-700 hover:bg-purple-600 text-white px-6 py-2.5 rounded-xl
+                 font-bold flex items-center gap-2 transition-all">
+          <i class="fas fa-save"></i> حفظ التغييرات
+        </button>
+      </div>
+    </div>
+
+    <!-- ── تاب: من أنا ── -->
+    <div id="tab-about" class="section-panel">
+      <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6">
+        <h2 class="text-xl font-bold text-purple-400 mb-6 flex items-center gap-2">
+          <i class="fas fa-user"></i> قسم "من أنا"
+        </h2>
+        <div class="bg-gray-800 rounded-xl p-4">
+          <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-2 block">النبذة الشخصية</label>
+          <div id="edit-bio" contenteditable="true"
+               class="text-white leading-relaxed min-h-[120px]"
+               dir="rtl">
+            مرحباً , أنا قائد للتحول الرقمي متخصص في إدارة وتنفيذ المشاريع التقنية الاستراتيجية
+            التي تعيد هندسة العمليات المؤسسية.
+          </div>
+        </div>
+        <button id="save-about"
+          class="mt-6 bg-purple-700 hover:bg-purple-600 text-white px-6 py-2.5 rounded-xl
+                 font-bold flex items-center gap-2 transition-all">
+          <i class="fas fa-save"></i> حفظ التغييرات
+        </button>
+      </div>
+    </div>
+
+    <!-- ── تاب: الخدمات ── -->
+    <div id="tab-services" class="section-panel">
+      <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-purple-400 flex items-center gap-2">
+            <i class="fas fa-cogs"></i> الخدمات / ماذا أفعل
+          </h2>
+          <button id="add-service-btn"
+            class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-xl
+                   text-sm font-bold flex items-center gap-2 transition-all">
+            <i class="fas fa-plus"></i> إضافة خدمة
+          </button>
+        </div>
+        <div id="services-list" class="space-y-3">
+          <!-- تُملأ ديناميكياً -->
+          <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+            <p>جاري التحميل...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── تاب: المشاريع ── -->
+    <div id="tab-projects" class="section-panel">
+      <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-purple-400 flex items-center gap-2">
+            <i class="fas fa-briefcase"></i> المشاريع
+          </h2>
+          <button id="add-project-btn"
+            class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-xl
+                   text-sm font-bold flex items-center gap-2 transition-all">
+            <i class="fas fa-plus"></i> إضافة مشروع
+          </button>
+        </div>
+        <div id="projects-list" class="space-y-3">
+          <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+            <p>جاري التحميل...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── تاب: المهارات ── -->
+    <div id="tab-skills" class="section-panel">
+      <div class="bg-gray-900 rounded-2xl border border-gray-800 p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-purple-400 flex items-center gap-2">
+            <i class="fas fa-chart-bar"></i> المهارات
+          </h2>
+          <button id="add-skill-btn"
+            class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-xl
+                   text-sm font-bold flex items-center gap-2 transition-all">
+            <i class="fas fa-plus"></i> إضافة مهارة
+          </button>
+        </div>
+        <div id="skills-list" class="space-y-3">
+          <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+            <p>جاري التحميل...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-messages" class="section-panel">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-white"><i class="fas fa-envelope text-purple-500 mr-2"></i> رسائل الزوار</h2>
+        <button onclick="loadMessages()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm transition-all">
+            <i class="fas fa-sync-alt mr-1"></i> تحديث القائمة
+        </button>
+    </div>
+    
+    <div id="messages-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </div>
+
+
+    <div id="stats" class="hidden">
+    <h2 class="text-2xl font-bold mb-6 border-b border-gray-700 pb-2">إحصائيات الموقع</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center shadow-lg">
+            <h3 class="text-gray-400 mb-2">إجمالي الزوار</h3>
+            <p id="stat-views" class="text-4xl font-bold text-purple-400">0</p>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center shadow-lg">
+            <h3 class="text-gray-400 mb-2">الرسائل الواردة</h3>
+            <p id="stat-messages" class="text-4xl font-bold text-blue-400">0</p>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center shadow-lg">
+            <h3 class="text-gray-400 mb-2">المشاريع المضافة</h3>
+            <p id="stat-projects" class="text-4xl font-bold text-green-400">0</p>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+        <h3 class="text-gray-400 mb-4">نظرة عامة</h3>
+        <canvas id="statsChart" height="100"></canvas>
+    </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     Modal عام (يُعاد استخدامه للخدمات / المشاريع / المهارات)
+════════════════════════════════════════════════ -->
+<div id="modal-overlay"
+     class="fixed inset-0 bg-black/70 z-[9999] hidden items-center justify-center p-4">
+  <div class="bg-gray-900 border border-purple-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+      <h3 id="modal-title" class="text-lg font-bold text-purple-300"></h3>
+      <button id="modal-close"
+        class="text-gray-400 hover:text-white w-8 h-8 rounded-full hover:bg-gray-800
+               flex items-center justify-center transition-all">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="modal-body" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto"></div>
+    <div class="px-6 py-4 border-t border-gray-800 flex justify-end gap-3">
+      <button id="modal-cancel"
+        class="px-5 py-2 text-sm rounded-xl bg-gray-700 hover:bg-gray-600 text-white transition-all">
+        إلغاء
+      </button>
+      <button id="modal-save"
+        class="px-5 py-2 text-sm rounded-xl bg-purple-700 hover:bg-purple-600 text-white
+               font-bold flex items-center gap-2 transition-all">
+        <i class="fas fa-save"></i> حفظ
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Toast إشعار -->
+<div id="toast"
+     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[99999] px-6 py-3 rounded-xl
+            text-white font-bold shadow-2xl flex items-center gap-2 pointer-events-none">
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     Firebase V10 — JavaScript
+════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection,
+  getDocs, addDoc, updateDoc, deleteDoc, orderBy, query
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ─── إعداد Firebase ──────────────────────────────
+const firebaseConfig = {
+  apiKey:            "AIzaSyAflA87hF53F8l1E0tVaL3fW-zXinU_1U8",
+  authDomain:        "myportfolio-admin-82f1a.firebaseapp.com",
+  projectId:         "myportfolio-admin-82f1a",
+  storageBucket:     "myportfolio-admin-82f1a.firebasestorage.app",
+  messagingSenderId: "98105944650",
+  appId:             "1:98105944650:web:3400602490e649eaf554b3",
+};
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ════════════════════════════════════════════════
+//  Toast إشعار
+// ════════════════════════════════════════════════
+function showToast(msg, isSuccess = true) {
+  const t = document.getElementById("toast");
+  t.innerHTML = `<i class="fas ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+  t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-[99999] px-6 py-3 rounded-xl
+    text-white font-bold shadow-2xl flex items-center gap-2 pointer-events-none
+    ${isSuccess ? 'bg-green-700' : 'bg-red-700'}`;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// ════════════════════════════════════════════════
+//  تسجيل الدخول / الخروج
+// ════════════════════════════════════════════════
+document.getElementById("login-btn").addEventListener("click", async () => {
+  const email    = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value.trim();
+  const errEl    = document.getElementById("login-error");
+  errEl.classList.add("hidden");
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    errEl.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    errEl.classList.remove("hidden");
+  }
+});
+
+document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+// ─── مراقبة حالة المصادقة ────────────────────────
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("dashboard-section").classList.remove("hidden");
+    initDashboard();
+  } else {
+    document.getElementById("login-section").classList.remove("hidden");
+    document.getElementById("dashboard-section").classList.add("hidden");
+  }
+});
+
+// ════════════════════════════════════════════════
+//  التنقل بين التابات
+// ════════════════════════════════════════════════
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    // 1. إدارة الأزرار النشطة
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.remove("active");
+      b.classList.add("text-gray-400");
+    });
+    btn.classList.add("active");
+    btn.classList.remove("text-gray-400");
+
+    // 2. إخفاء جميع الأقسام في لوحة التحكم (سواء كانت تعتمد على section-panel أو hidden)
+    document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".section-panel, #stats, [id^='tab-']").forEach(sec => {
+        // احرص على إخفاء الجميع أولاً
+        if(sec.id !== 'sidebar') sec.classList.add("hidden");
+    });
+
+    // 3. إظهار القسم المطلوب فقط
+    const tabName = btn.dataset.tab;
+    if (tabName === "stats") {
+      const statsPanel = document.getElementById("stats");
+      if (statsPanel) {
+        statsPanel.classList.remove("hidden");
+        statsPanel.classList.add("active");
+      }
+      // تشغيل دالة الإحصائيات فوراً
+      if (typeof loadStatistics === "function") {
+        loadStatistics();
+      }
+    } else {
+      // إظهار الأقسام الأخرى بالطريقة العادية لديك
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove("hidden");
+        targetPanel.classList.add("active");
+      }
+    }
+
+    // جلب الرسائل إذا كانت تبويبة رسائل
+    if (tabName === "messages" && window.loadMessages) {
+      window.loadMessages();
+    }
+  });
+});
+// ════════════════════════════════════════════════
+//  تهيئة لوحة التحكم — تحميل البيانات
+// ════════════════════════════════════════════════
+async function initDashboard() {
+  await Promise.all([
+    loadHeroData(),
+    loadAboutData(),
+    loadCollectionList("services",  "services-list",  renderServiceRow),
+    loadCollectionList("projects",  "projects-list",  renderProjectRow),
+    loadCollectionList("skills",    "skills-list",    renderSkillRow),
+  ]);
+}
+
+// ── تحميل Hero ────────────────────────────────
+async function loadHeroData() {
+  try {
+    const snap = await getDoc(doc(db, "site_content", "hero"));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    if (d.name)     document.getElementById("edit-name").textContent     = d.name;
+    if (d.email)    document.getElementById("edit-email").textContent    = d.email;
+    if (d.phone)    document.getElementById("edit-phone").textContent    = d.phone;
+    if (d.location) document.getElementById("edit-location").textContent = d.location;
+    if (d.typedStrings)
+      document.getElementById("edit-typed").textContent = d.typedStrings.join(", ");
+  } catch (e) { console.error("loadHeroData:", e); }
+}
+
+// ── تحميل About ───────────────────────────────
+async function loadAboutData() {
+  try {
+    const snap = await getDoc(doc(db, "site_content", "about"));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    if (d.bio) document.getElementById("edit-bio").innerHTML = d.bio;
+  } catch (e) { console.error("loadAboutData:", e); }
+}
+
+// ── تحميل مجموعة ─────────────────────────────
+async function loadCollectionList(colName, listId, renderFn) {
+  const listEl = document.getElementById(listId);
+  try {
+    const q    = query(collection(db, colName), orderBy("order"));
+    const snap = await getDocs(q);
+    listEl.innerHTML = "";
+    if (snap.empty) {
+      listEl.innerHTML = `<p class="text-center text-gray-500 py-6">لا توجد عناصر بعد.</p>`;
+      return;
+    }
+    snap.forEach(d => listEl.appendChild(renderFn(d.id, d.data())));
+  } catch (e) {
+    // orderBy يفشل إن لم يكن هناك index — نحاول بدونه
+    try {
+      const snap = await getDocs(collection(db, colName));
+      listEl.innerHTML = "";
+      snap.forEach(d => listEl.appendChild(renderFn(d.id, d.data())));
+    } catch (e2) { console.error("loadCollectionList:", e2); }
+  }
+}
+
+// ════════════════════════════════════════════════
+//  حفظ Hero
+// ════════════════════════════════════════════════
+document.getElementById("save-hero").addEventListener("click", async () => {
+  const typedRaw = document.getElementById("edit-typed").textContent;
+  const typedArr = typedRaw.split(",").map(s => s.trim()).filter(Boolean);
+  try {
+    await setDoc(doc(db, "site_content", "hero"), {
+      name:         document.getElementById("edit-name").textContent.trim(),
+      email:        document.getElementById("edit-email").textContent.trim(),
+      phone:        document.getElementById("edit-phone").textContent.trim(),
+      location:     document.getElementById("edit-location").textContent.trim(),
+      typedStrings: typedArr,
+    }, { merge: true });
+    showToast("✅ تم حفظ بيانات الصفحة الرئيسية");
+  } catch (e) {
+    showToast("❌ حدث خطأ أثناء الحفظ", false);
+    console.error(e);
+  }
+});
+
+// ════════════════════════════════════════════════
+//  حفظ About
+// ════════════════════════════════════════════════
+document.getElementById("save-about").addEventListener("click", async () => {
+  try {
+    await setDoc(doc(db, "site_content", "about"), {
+      bio: document.getElementById("edit-bio").innerHTML.trim(),
+    }, { merge: true });
+    showToast("✅ تم حفظ النبذة الشخصية");
+  } catch (e) {
+    showToast("❌ حدث خطأ أثناء الحفظ", false);
+    console.error(e);
+  }
+});
+
+// ════════════════════════════════════════════════
+//  Modal — الآلية العامة
+// ════════════════════════════════════════════════
+const modalOverlay = document.getElementById("modal-overlay");
+const modalTitle   = document.getElementById("modal-title");
+const modalBody    = document.getElementById("modal-body");
+let   modalSave     = document.getElementById("modal-save");
+let   currentSaveHandler = null;
+
+function openModal(title, bodyHTML, onSave) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML    = bodyHTML;
+  modalOverlay.classList.remove("hidden");
+  modalOverlay.classList.add("flex");
+
+  // إزالة أي مستمع سابق بأمان (بدل الاستنساخ الذي كان يفصل الزر عن الصفحة)
+  if (currentSaveHandler) {
+    modalSave.removeEventListener("click", currentSaveHandler);
+  }
+  currentSaveHandler = onSave;
+  modalSave.addEventListener("click", currentSaveHandler);
+}
+
+function closeModal() {
+  modalOverlay.classList.add("hidden");
+  modalOverlay.classList.remove("flex");
+}
+
+document.getElementById("modal-close").addEventListener("click",  closeModal);
+document.getElementById("modal-cancel").addEventListener("click", closeModal);
+modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+
+// ─── حقل Input موحد ──────────────────────────
+function inputField(id, label, value = "", type = "text") {
+  return `
+    <div>
+      <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-1 block">${label}</label>
+      <input id="${id}" type="${type}" value="${value}"
+        class="w-full px-4 py-2.5 rounded-xl bg-gray-800 border border-gray-700
+               focus:border-purple-500 focus:outline-none text-white text-sm" />
+    </div>`;
+}
+function textareaField(id, label, value = "") {
+  return `
+    <div>
+      <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-1 block">${label}</label>
+      <textarea id="${id}" rows="3" dir="rtl"
+        class="w-full px-4 py-2.5 rounded-xl bg-gray-800 border border-gray-700
+               focus:border-purple-500 focus:outline-none text-white text-sm resize-none">${value}</textarea>
+    </div>`;
+}
+function val(id) { return document.getElementById(id)?.value?.trim() || ""; }
+
+// ════════════════════════════════════════════════
+//  الخدمات (Services)
+// ════════════════════════════════════════════════
+function renderServiceRow(id, data) {
+  const div = document.createElement("div");
+  div.className = "flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3 gap-3";
+  div.innerHTML = `
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <i class="${data.icon || 'fas fa-star'} text-purple-400 text-lg w-6 text-center flex-shrink-0"></i>
+      <div class="min-w-0">
+        <p class="font-semibold text-white truncate">${data.title || '—'}</p>
+        <p class="text-xs text-gray-400 truncate">${data.description || ''}</p>
+      </div>
+    </div>
+    <div class="flex gap-2 flex-shrink-0">
+      <button class="edit-service w-8 h-8 rounded-lg bg-purple-700/50 hover:bg-purple-700 text-purple-300
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-edit"></i>
+      </button>
+      <button class="del-service w-8 h-8 rounded-lg bg-red-700/30 hover:bg-red-700 text-red-400
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>`;
+
+  div.querySelector(".edit-service").addEventListener("click", () => openServiceModal(id, data));
+  div.querySelector(".del-service").addEventListener("click",  () => deleteItem("services", id, "services-list", renderServiceRow));
+  return div;
+}
+
+document.getElementById("add-service-btn").addEventListener("click", () => openServiceModal());
+
+function openServiceModal(id = null, data = {}) {
+  const body = `
+    ${inputField("s-title", "عنوان الخدمة", data.title || "")}
+    ${textareaField("s-desc", "وصف الخدمة", data.description || "")}
+    ${inputField("s-icon", "أيقونة FontAwesome", data.icon || "fas fa-star")}
+    ${inputField("s-order", "الترتيب", data.order ?? 0, "number")}
+    <p class="text-xs text-gray-500">مثال على الأيقونة: <code class="bg-gray-700 px-1 rounded">fas fa-pencil-alt</code></p>`;
+
+  openModal(id ? "تعديل خدمة" : "إضافة خدمة جديدة", body, async () => {
+    const payload = {
+      title: val("s-title"), description: val("s-desc"),
+      icon: val("s-icon"), order: parseInt(val("s-order")) || 0,
+    };
+    await saveItem("services", id, payload, "services-list", renderServiceRow);
+  });
+}
+
+// ════════════════════════════════════════════════
+//  المشاريع (Projects)
+// ════════════════════════════════════════════════
+function renderProjectRow(id, data) {
+  const div = document.createElement("div");
+  div.className = "flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3 gap-3";
+  div.innerHTML = `
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      ${data.image1 ? `<img src="${data.image1}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0">` : 
+        '<div class="w-12 h-12 rounded-lg bg-gray-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-image text-gray-500"></i></div>'}
+      <div class="min-w-0">
+        <p class="font-semibold text-white truncate">${data.title || '—'}</p>
+        <p class="text-xs text-gray-400 truncate">${data.description || ''}</p>
+      </div>
+    </div>
+    <div class="flex gap-2 flex-shrink-0">
+      <button class="edit-project w-8 h-8 rounded-lg bg-purple-700/50 hover:bg-purple-700 text-purple-300
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-edit"></i>
+      </button>
+      <button class="del-project w-8 h-8 rounded-lg bg-red-700/30 hover:bg-red-700 text-red-400
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>`;
+
+  div.querySelector(".edit-project").addEventListener("click", () => openProjectModal(id, data));
+  div.querySelector(".del-project").addEventListener("click",  () => deleteItem("projects", id, "projects-list", renderProjectRow));
+  return div;
+}
+
+document.getElementById("add-project-btn").addEventListener("click", () => openProjectModal());
+
+function openProjectModal(id = null, data = {}) {
+  const body = `
+    ${inputField("p-title", "عنوان المشروع", data.title || "")}
+    ${textareaField("p-desc", "وصف المشروع", data.description || "")}
+    ${inputField("p-image1", "رابط الصورة الأولى (URL)", data.image1 || "")}
+    ${inputField("p-image2", "رابط الصورة الثانية (URL)", data.image2 || "")}
+    ${inputField("p-link",   "رابط المشروع (See More)", data.link || "")}
+    ${inputField("p-order",  "الترتيب", data.order ?? 0, "number")}`;
+
+  openModal(id ? "تعديل مشروع" : "إضافة مشروع جديد", body, async () => {
+    const payload = {
+      title: val("p-title"), description: val("p-desc"),
+      image1: val("p-image1"), image2: val("p-image2"),
+      link: val("p-link"), order: parseInt(val("p-order")) || 0,
+    };
+    await saveItem("projects", id, payload, "projects-list", renderProjectRow);
+  });
+}
+// ════════════════════════════════════════════════
+//  المهارات (Skills)
+// ════════════════════════════════════════════════
+function renderSkillRow(id, data) {
+  const div = document.createElement("div");
+  div.className = "flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3 gap-3";
+  
+  // 💡 إضافة: تحديد لون واسم التصنيف ليظهر بوضوح في لوحة التحكم
+  const categoryLabel = data.category === 'social' ? 'Social Skills' : 'Technical Skills';
+  const categoryColor = data.category === 'social' ? 'bg-blue-900/50 text-blue-300 border-blue-700/50' : 'bg-purple-900/50 text-purple-300 border-purple-700/50';
+
+  div.innerHTML = `
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <p class="font-semibold text-white">${data.name || '—'}</p>
+            <span class="text-[10px] px-2 py-0.5 rounded border ${categoryColor}">
+              ${categoryLabel}
+            </span>
+          </div>
+          <span class="text-xs text-purple-400 font-bold">${data.percentage || 0}%</span>
+        </div>
+        <div class="w-full bg-gray-700 rounded-full h-2">
+          <div class="bg-purple-500 h-2 rounded-full" style="width:${data.percentage || 0}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-2 flex-shrink-0 mr-4">
+      <button class="edit-skill w-8 h-8 rounded-lg bg-purple-700/50 hover:bg-purple-700 text-purple-300
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-edit"></i>
+      </button>
+      <button class="del-skill w-8 h-8 rounded-lg bg-red-700/30 hover:bg-red-700 text-red-400
+                     flex items-center justify-center text-sm transition-all" data-id="${id}">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>`;
+
+  div.querySelector(".edit-skill").addEventListener("click", () => openSkillModal(id, data));
+  div.querySelector(".del-skill").addEventListener("click",  () => deleteItem("skills", id, "skills-list", renderSkillRow));
+  return div;
+}
+
+document.getElementById("add-skill-btn").addEventListener("click", () => openSkillModal());
+
+function openSkillModal(id = null, data = {}) {
+  // 💡 إضافة: حقل Select لاختيار نوع المهارة
+  const body = `
+    ${inputField("sk-name", "اسم المهارة", data.name || "")}
+    
+    <div>
+      <label class="text-xs text-gray-400 font-semibold uppercase tracking-widest mb-1 block">تصنيف المهارة</label>
+      <select id="sk-category" class="w-full px-4 py-2.5 rounded-xl bg-gray-800 border border-gray-700 focus:border-purple-500 focus:outline-none text-white text-sm">
+        <option value="technical" ${data.category !== 'social' ? 'selected' : ''}>Technical Skills (مهارات تقنية)</option>
+        <option value="social" ${data.category === 'social' ? 'selected' : ''}>Social Skills (مهارات شخصية)</option>
+      </select>
+    </div>
+
+    ${inputField("sk-pct",  "النسبة المئوية (0-100)", data.percentage ?? 80, "number")}
+    ${inputField("sk-order","الترتيب", data.order ?? 0, "number")}`;
+
+  openModal(id ? "تعديل مهارة" : "إضافة مهارة جديدة", body, async () => {
+    const payload = {
+      name:       val("sk-name"),
+      category:   val("sk-category"), // 💡 حفظ التصنيف الجديد في قاعدة البيانات
+      percentage: Math.min(100, Math.max(0, parseInt(val("sk-pct")) || 0)),
+      order:      parseInt(val("sk-order")) || 0,
+    };
+    await saveItem("skills", id, payload, "skills-list", renderSkillRow);
+  });
+}
+
+// ════════════════════════════════════════════════
+//  دوال مساعدة للمجموعات
+// ════════════════════════════════════════════════
+async function saveItem(colName, id, payload, listId, renderFn) {
+  try {
+    if (id) {
+      await updateDoc(doc(db, colName, id), payload);
+    } else {
+      await addDoc(collection(db, colName), payload);
+    }
+    closeModal();
+    await loadCollectionList(colName, listId, renderFn);
+    showToast("✅ تم الحفظ بنجاح");
+  } catch (e) {
+    showToast("❌ حدث خطأ أثناء الحفظ", false);
+    console.error(e);
+  }
+}
+
+async function deleteItem(colName, id, listId, renderFn) {
+  if (!confirm("هل أنت متأكد من الحذف؟")) return;
+  try {
+    await deleteDoc(doc(db, colName, id));
+    await loadCollectionList(colName, listId, renderFn);
+    showToast("🗑️ تم الحذف");
+  } catch (e) {
+    showToast("❌ فشل الحذف", false);
+    console.error(e);
+  }
+}
+
+// ════════════════════════════════════════════════
+// برمجة قسم رسائل الزوار
+// ════════════════════════════════════════════════
+window.loadMessages = async function() {
+    const list = document.getElementById("messages-list");
+    if (!list) return;
+    list.innerHTML = '<p class="text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i> جاري تحميل الرسائل...</p>';
+    
+    try {
+        // جلب الرسائل وترتيبها من الأحدث للأقدم
+        const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        list.innerHTML = "";
+        
+        if (snap.empty) {
+            list.innerHTML = '<p class="text-gray-400 bg-gray-800 p-4 rounded-xl">لا توجد رسائل حتى الآن.</p>';
+            return;
+        }
+        
+        snap.forEach(docSnap => {
+            const data = docSnap.data();
+            const dateObj = data.createdAt ? new Date(data.createdAt) : new Date();
+            const dateString = dateObj.toLocaleDateString('ar-EG') + ' - ' + dateObj.toLocaleTimeString('ar-EG');
+            
+            list.innerHTML += `
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 relative hover:border-purple-500 transition-all group">
+                    <button onclick="deleteMessage('${docSnap.id}')" class="absolute top-4 left-4 text-gray-500 hover:text-red-500 bg-gray-900 p-2 rounded-lg transition-all" title="حذف الرسالة">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <h3 class="text-lg font-bold text-white mb-1"><i class="fas fa-user text-purple-400 mr-2"></i> ${data.name || 'بدون اسم'}</h3>
+                    <p class="text-sm text-purple-300 mb-3"><i class="fas fa-envelope mr-1"></i> <a href="mailto:${data.email}">${data.email || 'بدون إيميل'}</a></p>
+                    <p class="text-gray-300 bg-gray-900 p-4 rounded-lg text-sm whitespace-pre-wrap leading-relaxed">${data.message || 'لا يوجد محتوى'}</p>
+                    <p class="text-xs text-gray-500 mt-4"><i class="fas fa-clock mr-1"></i> ${dateString}</p>
+                </div>
+            `;
+        });
+    } catch (error) {
+        console.error("خطأ في جلب الرسائل:", error);
+        list.innerHTML = '<p class="text-red-500">حدث خطأ أثناء جلب الرسائل.</p>';
+    }
+}
+
+window.deleteMessage = async function(id) {
+    if(!confirm("هل أنت متأكد من حذف هذه الرسالة نهائياً؟")) return;
+    try {
+        await deleteDoc(doc(db, "messages", id));
+        loadMessages(); // تحديث القائمة بعد الحذف
+    } catch(e) {
+        console.error(e);
+        alert("❌ فشل حذف الرسالة.");
+    }
+}
+async function loadStatistics() {
+    try {
+        // التأكد من استيراد الدوال اللازمة من فايربيس مسبقاً
+        const projectsSnap = await getDocs(collection(db, "projects"));
+        document.getElementById("stat-projects").innerText = projectsSnap.size;
+
+        const messagesSnap = await getDocs(collection(db, "messages"));
+        document.getElementById("stat-messages").innerText = messagesSnap.size;
+
+        const statsSnap = await getDoc(doc(db, "stats", "visitors"));
+        const viewsCount = statsSnap.exists() ? statsSnap.data().count : 0;
+        document.getElementById("stat-views").innerText = viewsCount;
+
+        // رسم المخطط البياني إذا كانت المكتبة موجودة
+        if (typeof renderStatsChart === 'function') {
+            renderStatsChart(viewsCount, messagesSnap.size, projectsSnap.size);
+        }
+    } catch (error) {
+        console.error("خطأ في جلب الإحصائيات:", error);
+    }
+}
+
+// دالة رسم المخطط
+let myChart = null;
+function renderStatsChart(views, messages, projects) {
+    const ctx = document.getElementById('statsChart').getContext('2d');
+    
+    // تدمير المخطط القديم إذا كان موجوداً لمنع التداخل
+    if (myChart) {
+        myChart.destroy();
+    }
+
+    myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['الزوار', 'الرسائل', 'المشاريع'],
+            datasets: [{
+                label: 'إحصائيات الموقع',
+                data: [views, messages, projects],
+                backgroundColor: [
+                    'rgba(168, 85, 247, 0.6)', // بنفسجي
+                    'rgba(59, 130, 246, 0.6)', // أزرق
+                    'rgba(34, 197, 94, 0.6)'   // أخضر
+                ],
+                borderColor: [
+                    'rgba(168, 85, 247, 1)',
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(34, 197, 94, 1)'
+                ],
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#374151' },
+                    ticks: { color: '#9CA3AF', precision: 0 } // أرقام صحيحة فقط
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#9CA3AF', font: { family: 'Tajawal' } }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+</script>
+</body>
+</html>

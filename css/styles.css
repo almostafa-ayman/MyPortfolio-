@@ -71,19 +71,6 @@ svg {
 
 }
 
-path {
-  margin-top: 40%;
-  margin-left: 40%;
-  stroke: rgb(161, 0, 248);
-  stroke-width: 6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 193.904983521;
-  fill: none;
-  animation:
-    load 4s linear infinite,
-    color 3s linear infinite;
-}
 
 @keyframes load {
   from { stroke-dashoffset: 775.6199340820312; }
@@ -211,6 +198,62 @@ nav a:active {
     background: #9747FF; /* لون الشريط عند التمرير عليه بالماوس (بنفسجي فاتح) */
 }
 
+.glow-borders {
+    position: relative;
+    /* إضاءة خفيفة تحيط بالقسم لزيادة جمال الخطوط المنيرة */
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.15);
+}
+/* حاوية تغطي الصفحتين وتتحكم بالتوهج الشفاف على الحواف */
+.glowing-pages-wrapper {
+    position: relative;
+    overflow-x: hidden; /* لمنع ظهور شريط تمرير سفلي بسبب الإضاءة */
+}
+
+/* التوهج الشفاف على أقصى اليمين */
+.glowing-pages-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 100%;
+    background: transparent;
+    box-shadow: 
+        0 0 30px 10px rgba(168, 85, 247, 0.4),
+        0 0 60px 25px rgba(192, 132, 252, 0.3),
+        0 0 100px 40px rgba(168, 85, 247, 0.15); /* إضاءة واسعة وشفافة تندمج بسلاسة */
+    z-index: 50;
+    pointer-events: none;
+}
+
+/* التوهج الشفاف على أقصى اليسار */
+.glowing-pages-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+    background: transparent;
+    box-shadow: 
+        0 0 30px 10px rgba(168, 85, 247, 0.4),
+        0 0 60px 25px rgba(192, 132, 252, 0.3),
+        0 0 100px 40px rgba(168, 85, 247, 0.15); /* إضاءة واسعة وشفافة تندمج بسلاسة */
+    z-index: 50;
+    pointer-events: none;
+}
 
 
 
+/* تهيئة الحاوية ثلاثية الأبعاد */
+.scene-3d {
+  perspective: 1000px;
+}
+
+.carousel-3d {
+  transform-style: preserve-3d;
+}
+
+.card-item {
+  backface-visibility: hidden;
+}
